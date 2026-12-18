@@ -12,6 +12,6 @@ TUBES AKA/
 │   └── mergesort.py     # Algoritma Merge Sort Iteratif & Rekursif
 ├── web/                 # Aset tampilan UI
 │   └── style.css        # Desain tema sepak bola
-├── index.html           # Halaman pemanggil untuk GitHub Pages (wajib di luar)
+├── index.html           # Halaman pemanggil untuk GitHub Pages 
 └── requirements.txt     # Daftar library Python
 ```

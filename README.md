@@ -1,6 +1,6 @@
 # Tugas Besar Analisis Kompleksitas Algoritma — Merge Sort Statistik Pemain FIFA
 
-🔗 **Live Aplikasi:** https://pshaa19.github.io/TUBES-AKA/
+🔗 **Aplikasi:** https://pshaa19.github.io/TUBES-AKA/
 
 ## Struktur Proyek
 

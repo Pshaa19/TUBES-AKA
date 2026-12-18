@@ -10,12 +10,11 @@
                 margin: 0;
                 padding: 0;
                 height: 100%;
-                background-color: #1f1f1f;
+                background-color: #0f172a;
             }
         </style>
     </head>
     <body>
-        <!-- Launcher Stlite agar kode Python (app.py & mergesort.py) berjalan langsung di GitHub Pages -->
         <div id="root"></div>
         <script type="module">
             import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
@@ -27,17 +26,16 @@
                     files: {
                         "app.py": { url: "./app.py" },
                         "mergesort.py": { url: "./mergesort.py" },
+                        "style.css": { url: "./style.css" },
                         "data/FIFA23_official_data.csv": { url: "./data/FIFA23_official_data.csv" },
-                        "data/FIFA22_official_data.csv": { url: "./data/FIFA22_official_data.csv" },
-                        "data/FIFA21_official_data.csv": { url: "./data/FIFA21_official_data.csv" },
-                        "data/FIFA20_official_data.csv": { url: "./data/FIFA20_official_data.csv" }
+                        "data/FIFA22_official_data.csv": { url: "./data/FIFA22_official_data.csv" }
                     },
                     streamlitConfig: {
                         "theme.base": "dark",
-                        "theme.primaryColor": "#e6a458",
-                        "theme.backgroundColor": "#1f1f1f",
-                        "theme.secondaryBackgroundColor": "#2e2e2e",
-                        "theme.textColor": "#f1f1f1",
+                        "theme.primaryColor": "#f59e0b",
+                        "theme.backgroundColor": "#0f172a",
+                        "theme.secondaryBackgroundColor": "#1e293b",
+                        "theme.textColor": "#f8fafc",
                         "client.toolbarMode": "minimal"
                     }
                 },

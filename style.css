@@ -1,0 +1,242 @@
+/* style.css — Tema Dashboard Modern & Nyaman untuk Aplikasi Streamlit FIFA Merge Sort */
+
+/* Latar utama & jarak halaman yang lega */
+.stApp {
+    background: radial-gradient(circle at top left, #172033 0%, #0f172a 55%, #0b1120 100%);
+    color: #f1f5f9;
+}
+
+.block-container {
+    padding-top: 1.6rem !important;
+    padding-bottom: 2.5rem !important;
+    max-width: 1280px !important;
+}
+
+/* Sidebar Control Panel */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #1e293b 0%, #151e2e 100%) !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+section[data-testid="stSidebar"] .block-container {
+    padding-top: 1.2rem !important;
+}
+
+/* Hero Header Banner */
+.hero-card {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+.hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.hero-title {
+    margin: 0;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: -0.02em;
+}
+
+.hero-sub {
+    margin: 6px 0 0 0;
+    font-size: 0.92rem;
+    color: #94a3b8;
+}
+
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.pill-amber {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.pill-violet {
+    background: rgba(168, 85, 247, 0.16);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.35);
+}
+
+.pill-emerald {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+/* Kartu Metrik Streamlit (st.metric) */
+div[data-testid="stMetric"] {
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-top: 3px solid #f59e0b;
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+div[data-testid="column"]:nth-child(2) div[data-testid="stMetric"] {
+    border-top-color: #f59e0b;
+}
+
+div[data-testid="column"]:nth-child(3) div[data-testid="stMetric"] {
+    border-top-color: #a855f7;
+}
+
+div[data-testid="column"]:nth-child(4) div[data-testid="stMetric"] {
+    border-top-color: #10b981;
+}
+
+/* Kartu Podium Top-3 Pemain FIFA */
+.podium-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 10px 0 18px 0;
+}
+
+@media (max-width: 768px) {
+    .podium-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.player-card {
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.88), rgba(15, 23, 42, 0.92));
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 14px;
+    padding: 15px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.player-card.rank-1 {
+    border-left: 4px solid #fbbf24;
+}
+
+.player-card.rank-2 {
+    border-left: 4px solid #94a3b8;
+}
+
+.player-card.rank-3 {
+    border-left: 4px solid #d97706;
+}
+
+.p-rank {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fbbf24;
+    letter-spacing: 0.04em;
+}
+
+.p-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin: 2px 0;
+}
+
+.p-meta {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+.p-score-box {
+    text-align: right;
+    background: rgba(245, 158, 11, 0.13);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 8px 13px;
+    border-radius: 10px;
+}
+
+.p-score-val {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #fbbf24;
+    line-height: 1.1;
+}
+
+.p-score-lbl {
+    font-size: 0.68rem;
+    color: #cbd5e1;
+}
+
+/* Styling Tab Modern Berbentuk Pill */
+button[data-baseweb="tab"] {
+    background: rgba(30, 41, 59, 0.6) !important;
+    border-radius: 10px !important;
+    padding: 8px 18px !important;
+    margin-right: 8px !important;
+    font-weight: 600 !important;
+    border: 1px solid rgba(148, 163, 184, 0.15) !important;
+}
+
+button[data-baseweb="tab"][aria-selected="true"] {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #0f172a !important;
+    border-color: #fbbf24 !important;
+}
+
+div[data-baseweb="tab-highlight"] {
+    display: none !important;
+}
+
+/* Tombol Sidebar Lebih Nyaman */
+.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #0f172a !important;
+    font-weight: 700 !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 0.55rem 1rem !important;
+}
+
+.stButton > button[kind="secondary"] {
+    background: rgba(51, 65, 85, 0.65) !important;
+    color: #f1f5f9 !important;
+    font-weight: 600 !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+    border-radius: 10px !important;
+}
+
+.stButton > button:hover {
+    filter: brightness(1.08);
+}
+
+/* Kartu Penjelasan Kompleksitas */
+.info-box {
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+}

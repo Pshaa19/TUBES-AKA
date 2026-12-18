@@ -29,8 +29,9 @@ Dibuat untuk memenuhi **Tugas Besar Mata Kuliah Analisis Kompleksitas Algoritma 
 
 ```text
 .
-├── mergesort.py            # Implementasi inti Merge Sort Iteratif & Rekursif + pembaca CSV FIFA
-├── app.py                  # Antarmuka web interaktif menggunakan Streamlit (Python)
+├── mergesort.py            # Implementasi sederhana Merge Sort Iteratif & Rekursif (~115 baris)
+├── app.py                  # Antarmuka dashboard Streamlit
+├── style.css               # Tema visual dark dashboard modern
 ├── requirements.txt        # Daftar pustaka Python (streamlit, pandas, matplotlib)
 ├── .streamlit/config.toml  # Konfigurasi tema gelap Control Panel
 ├── index.html              # Pemanggil Stlite agar app.py berjalan langsung di GitHub Pages

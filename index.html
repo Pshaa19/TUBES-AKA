@@ -1,353 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Merge Sort Complexity — FIFA Player Statistics (Tubes AKA)</title>
-        <link rel="stylesheet" href="main.css" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <title>Merge Sort FIFA — Tubes AKA (Python + Streamlit)</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css" />
+        <style>
+            html, body, #root {
+                margin: 0;
+                padding: 0;
+                height: 100%;
+                background-color: #1f1f1f;
+            }
+        </style>
     </head>
     <body>
-        <div class="desktop">
-            <div class="container">
-                <!-- MAIN WORKSPACE (LEFT / CENTER) -->
-                <main class="simulation-container">
-                    <header class="top-header">
-                        <div class="title-block">
-                            <h1 class="title">Merge Sort Simulation — FIFA Player Statistics</h1>
-                            <p class="subtitle">
-                                Analisis Kompleksitas Algoritma Iteratif (Bottom-Up) vs Rekursif (Top-Down) &bull;
-                                <span class="badge-complexity">Time: &Theta;(n log n)</span>
-                                <span class="badge-space">Aux Space: O(n)</span>
-                                <span id="dataset-badge" class="badge-dataset">Memuat dataset...</span>
-                            </p>
-                        </div>
-                    </header>
+        <!-- Launcher Stlite agar kode Python (app.py & mergesort.py) berjalan langsung di GitHub Pages -->
+        <div id="root"></div>
+        <script type="module">
+            import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
 
-                    <div class="workspace-split">
-                        <!-- LEFT PANEL: SORTED PLAYER DATA / STEP VISUALIZER / THEORY -->
-                        <section class="left-panel">
-                            <div class="panel-tabs">
-                                <button class="tab-btn active" data-tab="tab-leaderboard" id="btn-tab-leaderboard">
-                                    Data Pemain Terurut
-                                </button>
-                                <button class="tab-btn" data-tab="tab-visualizer" id="btn-tab-visualizer">
-                                    Visualisasi Merge Sort
-                                </button>
-                                <button class="tab-btn" data-tab="tab-theory" id="btn-tab-theory">
-                                    Analisis &Theta;(n log n)
-                                </button>
-                            </div>
-
-                            <!-- TAB 1: SORTED FIFA LEADERBOARD -->
-                            <div class="tab-content active" id="tab-leaderboard">
-                                <div class="metrics-strip">
-                                    <div class="metric-card">
-                                        <span class="metric-label">Eksekusi Terakhir</span>
-                                        <span class="metric-val" id="metric-algo">Belum dijalankan</span>
-                                    </div>
-                                    <div class="metric-card">
-                                        <span class="metric-label">Comparisons</span>
-                                        <span class="metric-val" id="metric-comparisons">-</span>
-                                    </div>
-                                    <div class="metric-card">
-                                        <span class="metric-label">Operasi Merge</span>
-                                        <span class="metric-val" id="metric-merges">-</span>
-                                    </div>
-                                    <div class="metric-card">
-                                        <span class="metric-label">Status Hasil</span>
-                                        <span class="metric-val status-ok" id="metric-parity">Siap Diuji</span>
-                                    </div>
-                                </div>
-
-                                <div class="table-toolbar">
-                                    <input
-                                        type="text"
-                                        id="player-search"
-                                        class="search-input"
-                                        placeholder="Cari nama pemain, klub, negara, atau posisi..."
-                                    />
-                                    <div class="pagination-controls">
-                                        <button id="prev-page" class="btn-page" disabled>&laquo; Prev</button>
-                                        <span id="page-info" class="page-info">Hal 1 / 1</span>
-                                        <button id="next-page" class="btn-page" disabled>Next &raquo;</button>
-                                    </div>
-                                </div>
-
-                                <div class="player-table-wrap">
-                                    <table class="player-table" id="player-table">
-                                        <thead>
-                                            <tr>
-                                                <th>#</th>
-                                                <th>Pemain</th>
-                                                <th>Klub</th>
-                                                <th>Pos</th>
-                                                <th>Age</th>
-                                                <th>OVR</th>
-                                                <th id="active-stat-header" class="highlight-col">Statistik</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="player-tbody">
-                                            <tr>
-                                                <td colspan="7" class="empty-row">
-                                                    Memuat data statistik pemain FIFA...
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-
-                            <!-- TAB 2: INTERACTIVE STEP-BY-STEP MERGE SORT VISUALIZATION -->
-                            <div class="tab-content" id="tab-visualizer">
-                                <div class="viz-toolbar">
-                                    <div class="viz-control-row">
-                                        <label for="viz-mode">Mode:</label>
-                                        <select id="viz-mode" class="viz-select">
-                                            <option value="iterative">Iterative (Bottom-Up)</option>
-                                            <option value="recursive">Recursive (Top-Down)</option>
-                                        </select>
-
-                                        <label for="viz-count">Sampel:</label>
-                                        <select id="viz-count" class="viz-select">
-                                            <option value="8">8 Pemain</option>
-                                            <option value="12">12 Pemain</option>
-                                            <option value="16" selected>16 Pemain</option>
-                                            <option value="24">24 Pemain</option>
-                                        </select>
-
-                                        <label for="viz-speed">Kecepatan:</label>
-                                        <input type="range" id="viz-speed" min="40" max="650" value="240" />
-                                    </div>
-                                    <div class="viz-actions">
-                                        <button id="viz-play-pause" class="btn-mini btn-mini-green">Play</button>
-                                        <button id="viz-step" class="btn-mini">Step &rsaquo;</button>
-                                        <button id="viz-restart" class="btn-mini">Acak Ulang</button>
-                                    </div>
-                                </div>
-
-                                <div class="viz-status-bar">
-                                    <span id="viz-step-counter" class="viz-badge">Langkah 0 / 0</span>
-                                    <span id="viz-note" class="viz-note">
-                                        Klik "Start Visualization" di Control Panel atau tombol "Play" di atas.
-                                    </span>
-                                </div>
-
-                                <div class="board viz-board" id="board"></div>
-                            </div>
-
-                            <!-- TAB 3: ASYMPTOTIC COMPLEXITY EXPLANATION -->
-                            <div class="tab-content" id="tab-theory">
-                                <div class="theory-grid">
-                                    <div class="theory-card iter-border">
-                                        <h3>1. Merge Sort Iteratif (Bottom-Up)</h3>
-                                        <p>
-                                            Mengurutkan tanpa rekursi dengan menggabungkan pasangan subarray dari bawah ke atas:
-                                            ukuran blok <code>width = 1, 2, 4, 8, ..., &lt; n</code>.
-                                        </p>
-                                        <pre class="code-box">for width = 1; width &lt; n; width *= 2:
-  for left = 0; left &lt; n - width; left += 2*width:
-    mid = left + width - 1
-    right = min(left + 2*width - 1, n - 1)
-    merge(arr, aux, left, mid, right)</pre>
-                                        <ul class="theory-list">
-                                            <li><strong>Jumlah Pass Outer Loop:</strong> <code>&lceil;log&#8322;(n)&rceil;</code> tingkat</li>
-                                            <li><strong>Kerja per Pass:</strong> <code>&Theta;(n)</code> elemen digabung</li>
-                                            <li><strong>Kompleksitas Waktu:</strong> <code>&Theta;(n log n)</code> (Best, Avg, Worst)</li>
-                                            <li><strong>Call Stack:</strong> <code>O(1)</code> (bebas risiko stack overflow)</li>
-                                        </ul>
-                                    </div>
-
-                                    <div class="theory-card rec-border">
-                                        <h3>2. Merge Sort Rekursif (Top-Down)</h3>
-                                        <p>
-                                            Menggunakan pendekatan <em>Divide and Conquer</em>: membagi array menjadi dua bagian
-                                            secara rekursif hingga tersisa 1 elemen, lalu menggabungkannya kembali.
-                                        </p>
-                                        <pre class="code-box">function mergeSort(left, right):
-  if left &gt;= right: return
-  mid = left + ((right - left) &gt;&gt; 1)
-  mergeSort(left, mid)
-  mergeSort(mid + 1, right)
-  merge(arr, aux, left, mid, right)</pre>
-                                        <ul class="theory-list">
-                                            <li><strong>Relasi Rekurensi:</strong> <code>T(n) = 2T(n/2) + cn</code></li>
-                                            <li><strong>Master Theorem (Case 2):</strong> <code>a = 2, b = 2, f(n) = &Theta;(n)</code></li>
-                                            <li><strong>Kompleksitas Waktu:</strong> <code>&Theta;(n log n)</code> (Best, Avg, Worst)</li>
-                                            <li><strong>Call Stack:</strong> <code>O(log n)</code> frame pemanggilan fungsi</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="theory-footer">
-                                    <strong>Catatan Analisis Skenario Input:</strong> Meskipun kelas kompleksitas asimtotik
-                                    kedua algoritma selalu <code>&Theta;(n log n)</code>, jumlah operasi perbandingan kunci pada
-                                    <em>Best Case</em> (data terurut) hanya sekitar <code>&frac12; n log&#8322; n</code>, sedangkan
-                                    pada <em>Worst Case</em> (elemen berselang-seling / interleaved) mencapai
-                                    <code>n log&#8322; n - n + 1</code> perbandingan. Versi Iteratif umumnya memiliki konstanta
-                                    waktu sedikit lebih kecil karena tidak memiliki overhead alokasi <em>call stack</em> rekursif.
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- RIGHT PANEL: PERFORMANCE CHART & EXECUTION TABLE (BG-LIGHT) -->
-                        <section class="right-panel bg-light">
-                            <div class="chart-header">
-                                <h3 class="chart-heading">Grafik Perbandingan Running Time</h3>
-                                <div class="export-actions">
-                                    <button id="export-png" class="btn-light-action" title="Unduh gambar grafik untuk laporan">
-                                        Unduh PNG
-                                    </button>
-                                    <button id="export-csv" class="btn-light-action" title="Unduh tabel hasil CSV">
-                                        Unduh CSV
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="chart-box">
-                                <canvas id="performanceChart" class="chart"></canvas>
-                            </div>
-
-                            <div class="section-table">
-                                <div id="table-title" class="table-title">Records of Average Execution Time (K = 10)</div>
-                                <div class="results-table-scroll">
-                                    <table id="results-table" class="results-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Input Size (n)</th>
-                                                <th>Skenario</th>
-                                                <th>Iterative (ms)</th>
-                                                <th>Recursive (ms)</th>
-                                                <th>Comparisons</th>
-                                                <th>Lebih Cepat</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody></tbody>
-                                    </table>
-                                </div>
-                                <div id="results" class="results">
-                                    Pilih ukuran masukan (Input Size) di Control Panel lalu jalankan algoritma.
-                                </div>
-                            </div>
-                        </section>
-                    </div>
-                </main>
-
-                <!-- RIGHT SIDEBAR: CONTROL PANEL -->
-                <aside class="sidebar">
-                    <h2 class="control-title">Control Panel</h2>
-
-                    <div class="button-group">
-                        <button class="btn-visualize" id="start-visualization">Start Visualization</button>
-                        <button class="btn-benchmark" id="auto-benchmark" title="Uji otomatis variasi ukuran input n = 10 s.d. 10.000+">
-                            Auto Benchmark (Multi-N)
-                        </button>
-                        <button class="btn-reset" id="reset-chart">Reset Chart &amp; Tabel</button>
-                    </div>
-
-                    <div class="inputs">
-                        <div class="input-group">
-                            <label for="dataset-select">Dataset FIFA</label>
-                            <select id="dataset-select" class="input-field"></select>
-                            <label class="upload-csv-label" for="csv-file-input">
-                                + Muat File CSV Lokal...
-                                <input type="file" id="csv-file-input" accept=".csv" multiple hidden />
-                            </label>
-                        </div>
-
-                        <div class="input-group">
-                            <label for="stat-select">Urutkan Statistik</label>
-                            <select id="stat-select" class="input-field"></select>
-                        </div>
-
-                        <div class="input-row-2">
-                            <div class="input-group">
-                                <label for="order-select">Arah Urutan</label>
-                                <select id="order-select" class="input-field">
-                                    <option value="desc" selected>Descending (&darr;)</option>
-                                    <option value="asc">Ascending (&uarr;)</option>
-                                </select>
-                            </div>
-                            <div class="input-group">
-                                <label for="scenario-select">Kondisi Input</label>
-                                <select id="scenario-select" class="input-field">
-                                    <option value="average" selected>Acak (Average)</option>
-                                    <option value="best">Terurut (Best)</option>
-                                    <option value="worst">Interleaved (Worst)</option>
-                                    <option value="reverse">Terbalik (Reverse)</option>
-                                    <option value="raw">Urutan Asli CSV</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="input-group">
-                            <div class="label-with-hint">
-                                <label for="simulation-runs">Input Size (n)</label>
-                                <span id="max-n-hint" class="hint-text">Maks: -</span>
-                            </div>
-                            <input
-                                type="number"
-                                id="simulation-runs"
-                                class="input-field"
-                                placeholder="1000"
-                                value="1000"
-                                min="1"
-                                max="200000"
-                            />
-                            <div class="preset-chips">
-                                <button type="button" class="chip" data-n="10">10</button>
-                                <button type="button" class="chip" data-n="100">100</button>
-                                <button type="button" class="chip" data-n="1000">1K</button>
-                                <button type="button" class="chip" data-n="5000">5K</button>
-                                <button type="button" class="chip" data-n="10000">10K</button>
-                                <button type="button" class="chip" data-n="max">Max</button>
-                            </div>
-                        </div>
-
-                        <div class="input-group">
-                            <label for="k-runs">K (Loop Rata-Rata)</label>
-                            <input
-                                type="number"
-                                id="k-runs"
-                                class="input-field"
-                                placeholder="10"
-                                value="10"
-                                min="1"
-                                max="100"
-                            />
-                        </div>
-                    </div>
-
-                    <div class="buttons-run">
-                        <button class="btn-iterative" id="run-iterative">Run Iterative (Bottom-Up)</button>
-                        <button class="btn-recursive" id="run-recursive">Run Recursive (Top-Down)</button>
-                        <button class="btn-both" id="run-both">Run Both (Bandingkan)</button>
-                    </div>
-
-                    <div class="index-section">
-                        <div class="index-title">Algorithm &amp; Visual Index</div>
-                        <div class="index-item">
-                            <div class="color-box iter-color"></div>
-                            <span>Iterative (Bottom-Up)</span>
-                        </div>
-                        <div class="index-item">
-                            <div class="color-box rec-color"></div>
-                            <span>Recursive (Top-Down)</span>
-                        </div>
-                        <div class="index-item">
-                            <div class="color-box split-color"></div>
-                            <span>Active Subarray</span>
-                        </div>
-                        <div class="index-item">
-                            <div class="color-box merged-color"></div>
-                            <span>Merged / Sorted</span>
-                        </div>
-                    </div>
-                </aside>
-            </div>
-        </div>
-
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <script src="csvParser.js"></script>
-        <script src="mergesort.js"></script>
-        <script src="main.js"></script>
+            mount(
+                {
+                    requirements: ["pandas", "matplotlib"],
+                    entrypoint: "app.py",
+                    files: {
+                        "app.py": { url: "./app.py" },
+                        "mergesort.py": { url: "./mergesort.py" },
+                        "data/FIFA23_official_data.csv": { url: "./data/FIFA23_official_data.csv" },
+                        "data/FIFA22_official_data.csv": { url: "./data/FIFA22_official_data.csv" },
+                        "data/FIFA21_official_data.csv": { url: "./data/FIFA21_official_data.csv" },
+                        "data/FIFA20_official_data.csv": { url: "./data/FIFA20_official_data.csv" }
+                    },
+                    streamlitConfig: {
+                        "theme.base": "dark",
+                        "theme.primaryColor": "#e6a458",
+                        "theme.backgroundColor": "#1f1f1f",
+                        "theme.secondaryBackgroundColor": "#2e2e2e",
+                        "theme.textColor": "#f1f1f1",
+                        "client.toolbarMode": "minimal"
+                    }
+                },
+                document.getElementById("root")
+            );
+        </script>
     </body>
 </html>

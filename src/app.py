@@ -266,17 +266,18 @@ def jalankan_uji(n_uji, pilihan_metode, k_loop):
     sampel = siapkan_potongan_data(data_pemain, n_uji, skenario, kolom_urut, urut_naik)
     baris = st.session_state.riwayat.get(
         n_uji,
-        {"n": n_uji, "iteratif": None, "rekursif": None, "cmp_it": None, "cmp_rc": None, "perbandingan": 0},
+        {"n": n_uji, "iteratif": None, "rekursif": None, "cmp_it": None, "cmp_rc": None, "k": k_loop},
     )
+    baris["k"] = k_loop
 
     if pilihan_metode in ("Keduanya (Head-to-Head)", "Iteratif (Bottom-Up)"):
         waktu, hasil, cmp = ms.ukur_waktu(ms.merge_sort_iteratif, sampel, kolom_urut, urut_naik, k_loop)
-        baris["iteratif"], baris["cmp_it"], baris["perbandingan"] = waktu, cmp, cmp
+        baris["iteratif"], baris["cmp_it"] = waktu, cmp
         st.session_state.hasil_urut = hasil
 
     if pilihan_metode in ("Keduanya (Head-to-Head)", "Rekursif (Top-Down)"):
         waktu, hasil, cmp = ms.ukur_waktu(ms.merge_sort_rekursif, sampel, kolom_urut, urut_naik, k_loop)
-        baris["rekursif"], baris["cmp_rc"], baris["perbandingan"] = waktu, cmp, cmp
+        baris["rekursif"], baris["cmp_rc"] = waktu, cmp
         st.session_state.hasil_urut = hasil
 
     st.session_state.riwayat[n_uji] = baris
@@ -285,7 +286,7 @@ def jalankan_uji(n_uji, pilihan_metode, k_loop):
 if not st.session_state.sudah_init:
     for n_awal in [10, 100, 500, 1000, 2500]:
         if n_awal <= maks_data:
-            jalankan_uji(n_awal, "Keduanya (Head-to-Head)", 2)
+            jalankan_uji(n_awal, "Keduanya (Head-to-Head)", ulang_k)
     st.session_state.sudah_init = True
 
 if btn_uji:
@@ -337,6 +338,16 @@ if riwayat:
     akhir = riwayat[-1]
     t_it = f"{akhir['iteratif']:.2f}<small> ms</small>" if akhir["iteratif"] is not None else "–"
     t_rc = f"{akhir['rekursif']:.2f}<small> ms</small>" if akhir["rekursif"] is not None else "–"
+    if akhir["cmp_it"] is not None and akhir["cmp_rc"] is not None:
+        cmp_kpi = f"{akhir['cmp_it']:,} / {akhir['cmp_rc']:,}"
+        cmp_foot = "Iteratif / Rekursif · O(n log₂ n)"
+    elif akhir["cmp_it"] is not None:
+        cmp_kpi = f"{akhir['cmp_it']:,}"
+        cmp_foot = "Iteratif · O(n log₂ n)"
+    else:
+        cmp_kpi = f"{akhir['cmp_rc'] or 0:,}"
+        cmp_foot = "Rekursif · O(n log₂ n)"
+
     tampilkan_html(
         f"""
         <div class="score-grid">
@@ -357,8 +368,8 @@ if riwayat:
             </div>
             <div class="score-card sc-stat">
                 <div class="kpi-lbl">⚡ Duel Perbandingan</div>
-                <div class="kpi-val">{akhir['perbandingan']:,}</div>
-                <div class="kpi-foot">Skala asimtotik n log₂ n</div>
+                <div class="kpi-val">{cmp_kpi}</div>
+                <div class="kpi-foot">{cmp_foot}</div>
             </div>
         </div>
         """
@@ -468,10 +479,13 @@ with tab1:
                 baris_html += (f"<tr><td><b>{r['n']:,} Pemain</b></td><td>{it_txt}</td><td>{rc_txt}</td>"
                                f"<td>{selisih}</td><td>{cmp_txt}</td><td>{unggul}</td></tr>")
 
+            k_unik = sorted({r.get("k", ulang_k) for r in riwayat})
+            info_k = f"K = {k_unik[0]}" if len(k_unik) == 1 else f"K = {', '.join(map(str, k_unik))}"
+
             tampilkan_html(
                 f"""
                 <p class="sec-title">Tabel Hasil Pertandingan Running Time</p>
-                <p class="sec-sub">Rata-rata dari K = {ulang_k} kali percobaan · Kondisi: {html.escape(skenario)}</p>
+                <p class="sec-sub">Rata-rata dari {info_k} kali percobaan · Kondisi: {html.escape(skenario)}</p>
                 <div class="tbl-wrap">
                     <table class="tbl">
                         <thead><tr>

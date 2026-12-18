@@ -27,8 +27,8 @@
                         "app.py": { url: "./app.py" },
                         "mergesort.py": { url: "./mergesort.py" },
                         "style.css": { url: "./style.css" },
-                        "data/FIFA23_official_data.csv": { url: "./data/FIFA23_official_data.csv" },
-                        "data/FIFA22_official_data.csv": { url: "./data/FIFA22_official_data.csv" }
+                        "site_data_url.txt": new URL("./data/", window.location.href).href,
+                        "data/FIFA23_official_data.csv": { url: "./data/FIFA23_official_data.csv" }
                     },
                     streamlitConfig: {
                         "theme.base": "light",

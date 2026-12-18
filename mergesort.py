@@ -96,6 +96,16 @@ def merge_sort_rekursif(data, kolom, naik=False):
     return arr, total_perbandingan
 
 
+def buat_worst_case(data_terurut):
+    """
+    Menyusun urutan Worst-Case bagi Merge Sort (elemen genap di kiri, ganjil di kanan
+    secara rekursif) agar setiap proses merge melakukan perbandingan maksimum.
+    """
+    if len(data_terurut) <= 2:
+        return list(data_terurut)
+    return buat_worst_case(data_terurut[0::2]) + buat_worst_case(data_terurut[1::2])
+
+
 def ukur_waktu(fungsi_sort, data, kolom, naik=False, ulang=3):
     """
     Menjalankan algoritma sebanyak K kali (ulang) pada salinan data yang sama,

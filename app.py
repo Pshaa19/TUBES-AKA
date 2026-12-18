@@ -7,6 +7,7 @@ Studi Kasus: Pengurutan Data Statistik Pemain Sepak Bola FIFA
 import html
 import inspect
 import io
+import random
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -44,25 +45,32 @@ if CSS_FILE.exists():
     st.markdown(f"<style>{CSS_FILE.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
 PILIHAN_DATASET = {
-    "FIFA 23 Official Squads": "FIFA23_official_data.csv",
-    "FIFA 22 Full Match Attributes": "FIFA22_official_data.csv",
-    "FIFA 21 Official Squads": "FIFA21_official_data.csv",
-    "FIFA 20 Official Squads": "FIFA20_official_data.csv",
+    "FIFA 23 Official Data": "FIFA23_official_data.csv",
+    "FIFA 22 Official Data": "FIFA22_official_data.csv",
+    "FIFA 21 Official Data": "FIFA21_official_data.csv",
+    "FIFA 20 Official Data": "FIFA20_official_data.csv",
+    "FIFA 19 Official Data": "FIFA19_official_data.csv",
+    "FIFA 18 Official Data": "FIFA18_official_data.csv",
+    "FIFA 17 Official Data": "FIFA17_official_data.csv",
 }
 
 LABEL_STATISTIK = {
     "Overall": "Overall Rating (OVR)",
     "Potential": "Potential Rating (POT)",
-    "Special": "Total Match Stats (Special)",
+    "Special": "Total Skor Statistik (Special)",
     "Value_Euro": "Market Value (€)",
     "Wage_Euro": "Weekly Wage (€)",
     "Age": "Usia Pemain (Age)",
     "Finishing": "Finishing",
     "Dribbling": "Dribbling",
     "ShortPassing": "Short Passing",
+    "BallControl": "Ball Control",
     "SprintSpeed": "Sprint Speed",
     "ShotPower": "Shot Power",
     "Stamina": "Stamina",
+    "Vision": "Vision",
+    "StandingTackle": "Standing Tackle",
+    "GKReflexes": "GK Reflexes",
 }
 
 # Ilustrasi SVG Lapangan Sepak Bola Taktis
@@ -105,8 +113,22 @@ def ubah_euro_ke_angka(teks):
 
 @st.cache_data(show_spinner=False)
 def muat_dataset(nama_file):
-    df = pd.read_csv(DATA_DIR / nama_file)
-    df["Name"] = df["Name"].astype(str).str.replace("\xa0", " ").str.replace(r"^\d{2}\s+", "", regex=True)
+    jalur_lokal = DATA_DIR / nama_file
+    if jalur_lokal.exists():
+        sumber_csv = jalur_lokal
+    else:
+        # Mode browser (GitHub Pages / Stlite): ambil CSV dari folder ./data/ sesuai pilihan
+        import pyodide.http
+        base_url = Path("site_data_url.txt").read_text(encoding="utf-8").strip()
+        sumber_csv = pyodide.http.open_url(base_url + nama_file)
+
+    df = pd.read_csv(sumber_csv)
+    df["Name"] = (
+        df["Name"].astype(str)
+        .str.replace("\xa0", " ")
+        .str.strip()
+        .str.replace(r"^\d{2}\s+", "", regex=True)
+    )
     df["Club"] = df["Club"].fillna("Free Agent").astype(str)
     df["Nationality"] = df["Nationality"].fillna("-").astype(str)
     kolom_posisi = "Position" if "Position" in df.columns else "Best Position"
@@ -122,10 +144,18 @@ def muat_dataset(nama_file):
 
 
 def siapkan_potongan_data(semua_data, n, skenario, kolom, naik):
-    potongan = list(semua_data[:n])
+    # Acak indeks dengan seed tetap agar sampel ukuran n tidak terpengaruh urutan bawaan CSV
+    rng = random.Random(2026 + n)
+    indeks = list(range(len(semua_data)))
+    rng.shuffle(indeks)
+    potongan = [semua_data[i] for i in indeks[:n]]
+
     if skenario == "Terurut (Best Case)":
         potongan, _ = ms.merge_sort_iteratif(potongan, kolom, naik=naik)
-    elif skenario == "Terbalik (Worst Case)":
+    elif skenario == "Berselang-seling (Worst Case)":
+        terurut, _ = ms.merge_sort_iteratif(potongan, kolom, naik=naik)
+        potongan = ms.buat_worst_case(terurut)
+    elif skenario == "Terurut Terbalik (Reverse)":
         potongan, _ = ms.merge_sort_iteratif(potongan, kolom, naik=not naik)
     return potongan
 
@@ -167,9 +197,14 @@ tampilkan_html(
     target=st.sidebar,
 )
 
-dataset_ada = {lbl: fn for lbl, fn in PILIHAN_DATASET.items() if (DATA_DIR / fn).exists()}
+mode_browser = Path("site_data_url.txt").exists()
+dataset_ada = {
+    lbl: fn for lbl, fn in PILIHAN_DATASET.items()
+    if mode_browser or (DATA_DIR / fn).exists()
+}
 nama_ds = st.sidebar.selectbox("Edisi Dataset FIFA", list(dataset_ada.keys()))
-data_pemain, kolom_angka = muat_dataset(dataset_ada[nama_ds])
+with st.spinner(f"Memuat {nama_ds}..."):
+    data_pemain, kolom_angka = muat_dataset(dataset_ada[nama_ds])
 maks_data = len(data_pemain)
 
 kolom_urut = st.sidebar.selectbox("Statistik Pemain", kolom_angka, format_func=lambda k: LABEL_STATISTIK.get(k, k))
@@ -178,10 +213,13 @@ urut_naik = arah.startswith("Terendah")
 
 tampilkan_html('<div class="side-sec">2 · Taktik Algoritma</div>', target=st.sidebar)
 metode = st.sidebar.radio("Pilih Metode", ["Keduanya (Head-to-Head)", "Iteratif (Bottom-Up)", "Rekursif (Top-Down)"])
-skenario = st.sidebar.selectbox("Kondisi Awal Data", ["Acak (Average Case)", "Terurut (Best Case)", "Terbalik (Worst Case)"])
+skenario = st.sidebar.selectbox(
+    "Kondisi Awal Data",
+    ["Acak (Average Case)", "Terurut (Best Case)", "Berselang-seling (Worst Case)", "Terurut Terbalik (Reverse)"],
+)
 
 tampilkan_html('<div class="side-sec">3 · Ukuran Skuad (Input n)</div>', target=st.sidebar)
-ukuran_n = st.sidebar.number_input(f"Jumlah Pemain n (Maks {maks_data:,})", min_value=10, max_value=maks_data, value=min(1000, maks_data), step=250)
+ukuran_n = st.sidebar.number_input(f"Jumlah Pemain n (1 s.d. {maks_data:,})", min_value=1, max_value=maks_data, value=min(1000, maks_data), step=100)
 ulang_k = st.sidebar.slider("Jumlah Pertandingan Uji (K)", min_value=1, max_value=15, value=3)
 
 st.sidebar.write("")
@@ -204,32 +242,40 @@ tampilkan_html(
 # 4. EKSEKUSI ALGORITMA & PENYIMPANAN SKOR
 # =============================================================================
 konfig_aktif = (nama_ds, kolom_urut, urut_naik, skenario)
-if "riwayat" not in st.session_state or btn_reset or st.session_state.get("konfig_aktif") != konfig_aktif:
+if "riwayat" not in st.session_state or st.session_state.get("konfig_aktif") != konfig_aktif:
     st.session_state.konfig_aktif = konfig_aktif
     st.session_state.riwayat = {}
     st.session_state.hasil_urut = []
     st.session_state.sudah_init = False
 
+if btn_reset:
+    st.session_state.riwayat = {}
+    st.session_state.hasil_urut = []
+    st.session_state.sudah_init = True
+
 
 def jalankan_uji(n_uji, pilihan_metode, k_loop):
     sampel = siapkan_potongan_data(data_pemain, n_uji, skenario, kolom_urut, urut_naik)
-    baris = st.session_state.riwayat.get(n_uji, {"n": n_uji, "iteratif": None, "rekursif": None, "perbandingan": 0})
+    baris = st.session_state.riwayat.get(
+        n_uji,
+        {"n": n_uji, "iteratif": None, "rekursif": None, "cmp_it": None, "cmp_rc": None, "perbandingan": 0},
+    )
 
     if pilihan_metode in ("Keduanya (Head-to-Head)", "Iteratif (Bottom-Up)"):
         waktu, hasil, cmp = ms.ukur_waktu(ms.merge_sort_iteratif, sampel, kolom_urut, urut_naik, k_loop)
-        baris["iteratif"], baris["perbandingan"] = waktu, cmp
+        baris["iteratif"], baris["cmp_it"], baris["perbandingan"] = waktu, cmp, cmp
         st.session_state.hasil_urut = hasil
 
     if pilihan_metode in ("Keduanya (Head-to-Head)", "Rekursif (Top-Down)"):
         waktu, hasil, cmp = ms.ukur_waktu(ms.merge_sort_rekursif, sampel, kolom_urut, urut_naik, k_loop)
-        baris["rekursif"], baris["perbandingan"] = waktu, cmp
+        baris["rekursif"], baris["cmp_rc"], baris["perbandingan"] = waktu, cmp, cmp
         st.session_state.hasil_urut = hasil
 
     st.session_state.riwayat[n_uji] = baris
 
 
-if not st.session_state.sudah_init and not btn_reset:
-    for n_awal in [100, 500, 1000, 2500]:
+if not st.session_state.sudah_init:
+    for n_awal in [10, 100, 500, 1000, 2500]:
         if n_awal <= maks_data:
             jalankan_uji(n_awal, "Keduanya (Head-to-Head)", 2)
     st.session_state.sudah_init = True
@@ -239,12 +285,12 @@ if btn_uji:
         jalankan_uji(int(ukuran_n), metode, int(ulang_k))
 
 if btn_auto:
-    daftar_n = [n for n in [100, 500, 1000, 2500, 5000, 10000, maks_data] if n <= maks_data]
+    daftar_n = [n for n in [1, 10, 20, 100, 500, 1000, 2500, 5000, 10000, maks_data] if n <= maks_data]
     progres = st.progress(0, text="Memulai Full Season Benchmark...")
     st.session_state.riwayat = {}
     for i, n_uji in enumerate(daftar_n):
         progres.progress((i + 1) / len(daftar_n), text=f"Matchday {i + 1}/{len(daftar_n)} · n = {n_uji:,} pemain")
-        jalankan_uji(n_uji, "Keduanya (Head-to-Head)", int(ulang_k))
+        jalankan_uji(n_uji, metode, int(ulang_k))
     progres.empty()
 
 riwayat = sorted(st.session_state.riwayat.values(), key=lambda r: r["n"])
@@ -405,8 +451,14 @@ with tab1:
                               else '<span class="tag tag-rec">Rekursif</span>')
                 else:
                     selisih, unggul = "–", "–"
+                if r["cmp_it"] is not None and r["cmp_rc"] is not None:
+                    cmp_txt = f"{r['cmp_it']:,} / {r['cmp_rc']:,}"
+                elif r["cmp_it"] is not None:
+                    cmp_txt = f"{r['cmp_it']:,}"
+                else:
+                    cmp_txt = f"{r['cmp_rc'] or 0:,}"
                 baris_html += (f"<tr><td><b>{r['n']:,} Pemain</b></td><td>{it_txt}</td><td>{rc_txt}</td>"
-                               f"<td>{selisih}</td><td>{r['perbandingan']:,}</td><td>{unggul}</td></tr>")
+                               f"<td>{selisih}</td><td>{cmp_txt}</td><td>{unggul}</td></tr>")
 
             tampilkan_html(
                 f"""
@@ -416,7 +468,7 @@ with tab1:
                     <table class="tbl">
                         <thead><tr>
                             <th>UKURAN SKUAD (n)</th><th>ITERATIF (ms)</th><th>REKURSIF (ms)</th>
-                            <th>SELISIH WAKTU</th><th>PERBANDINGAN</th><th>PEMENANG</th>
+                            <th>SELISIH WAKTU</th><th>PERBANDINGAN (IT / REK)</th><th>PEMENANG</th>
                         </tr></thead>
                         <tbody>{baris_html}</tbody>
                     </table>

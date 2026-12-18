@@ -1,7 +1,7 @@
 """
 app.py
 Aplikasi Web Analisis Kompleksitas Algoritma Merge Sort (Iteratif vs Rekursif)
-Studi Kasus: Pengurutan Data Statistik Pemain FIFA
+Studi Kasus: Pengurutan Data Statistik Pemain Sepak Bola FIFA
 """
 
 import html
@@ -16,26 +16,24 @@ import streamlit as st
 import mergesort as ms
 
 # =============================================================================
-# 1. KONFIGURASI HALAMAN & TEMA
+# 1. KONFIGURASI HALAMAN & TEMA SEPAK BOLA (PREMIER LEAGUE / FOTMOB STYLE)
 # =============================================================================
-st.set_page_config(page_title="MergeSort Lab — Tubes AKA", page_icon="⚽", layout="wide")
+st.set_page_config(page_title="FIFA Matchday Analytics — Merge Sort", page_icon="⚽", layout="wide")
 
 BASE_DIR = Path(__file__).resolve().parent if "__file__" in globals() else Path(".")
 DATA_DIR = BASE_DIR / "data" if (BASE_DIR / "data").exists() else Path("data")
 CSS_FILE = BASE_DIR / "style.css" if (BASE_DIR / "style.css").exists() else Path("style.css")
 
-WARNA_ITERATIF = "#1c5b3a"   # hijau rumput
-WARNA_REKURSIF = "#e8794b"   # jeruk terakota
+WARNA_ITERATIF = "#00b865"   # Pitch Emerald Green (Home)
+WARNA_REKURSIF = "#ff2882"   # Matchday Magenta Pink (Away)
 
 
 def tampilkan_html(kode_html, target=st):
-    """Menampilkan potongan HTML (baris kosong & indentasi dibuang agar tidak dianggap kode)."""
     bersih = "\n".join(baris.strip() for baris in kode_html.splitlines() if baris.strip())
     target.markdown(bersih, unsafe_allow_html=True)
 
 
 def kartu(nama):
-    """Membuat wadah berlatar kartu putih (di-styling oleh class .st-key-kartu_* di style.css)."""
     try:
         return st.container(key=f"kartu_{nama}")
     except TypeError:
@@ -46,19 +44,19 @@ if CSS_FILE.exists():
     st.markdown(f"<style>{CSS_FILE.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
 PILIHAN_DATASET = {
-    "FIFA 23": "FIFA23_official_data.csv",
-    "FIFA 22 (atribut lengkap)": "FIFA22_official_data.csv",
-    "FIFA 21": "FIFA21_official_data.csv",
-    "FIFA 20": "FIFA20_official_data.csv",
+    "FIFA 23 Official Squads": "FIFA23_official_data.csv",
+    "FIFA 22 Full Match Attributes": "FIFA22_official_data.csv",
+    "FIFA 21 Official Squads": "FIFA21_official_data.csv",
+    "FIFA 20 Official Squads": "FIFA20_official_data.csv",
 }
 
 LABEL_STATISTIK = {
-    "Overall": "Overall Rating",
-    "Potential": "Potential Rating",
-    "Special": "Total Skor (Special)",
+    "Overall": "Overall Rating (OVR)",
+    "Potential": "Potential Rating (POT)",
+    "Special": "Total Match Stats (Special)",
     "Value_Euro": "Market Value (€)",
-    "Wage_Euro": "Gaji Mingguan (€)",
-    "Age": "Usia",
+    "Wage_Euro": "Weekly Wage (€)",
+    "Age": "Usia Pemain (Age)",
     "Finishing": "Finishing",
     "Dribbling": "Dribbling",
     "ShortPassing": "Short Passing",
@@ -67,9 +65,31 @@ LABEL_STATISTIK = {
     "Stamina": "Stamina",
 }
 
+# Ilustrasi SVG Lapangan Sepak Bola Taktis
+SVG_LAPANGAN = """
+<svg viewBox="0 0 240 148" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <rect width="240" height="148" fill="#1c7c44"/>
+  <rect x="0" width="30" height="148" fill="#238c4e"/>
+  <rect x="60" width="30" height="148" fill="#238c4e"/>
+  <rect x="120" width="30" height="148" fill="#238c4e"/>
+  <rect x="180" width="30" height="148" fill="#238c4e"/>
+  <rect x="8" y="8" width="224" height="132" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+  <line x1="120" y1="8" x2="120" y2="140" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+  <circle cx="120" cy="74" r="22" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+  <circle cx="120" cy="74" r="2.5" fill="#fff"/>
+  <rect x="8" y="40" width="34" height="68" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+  <rect x="198" y="40" width="34" height="68" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>
+  <polyline points="36,96 86,52 138,84 196,48" fill="none" stroke="#00ff85" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <circle cx="36" cy="96" r="5" fill="#00ff85"/>
+  <circle cx="86" cy="52" r="5" fill="#00ff85"/>
+  <circle cx="138" cy="84" r="5" fill="#ff2882"/>
+  <circle cx="196" cy="48" r="6" fill="#facc15" stroke="#fff" stroke-width="1.5"/>
+</svg>
+"""
+
 
 # =============================================================================
-# 2. MEMBACA & MEMFORMAT DATA PEMAIN
+# 2. FUNGSI PEMBACAAN & FORMAT DATA PEMAIN
 # =============================================================================
 def ubah_euro_ke_angka(teks):
     t = str(teks).replace("€", "").replace(",", "").strip().upper()
@@ -130,55 +150,50 @@ def kelas_posisi(pos):
     return "pos-mid"
 
 
-def inisial(nama):
-    bagian = [b for b in nama.replace(".", " ").split() if b]
-    return "".join(b[0] for b in bagian[:2]).upper() or "?"
-
-
 # =============================================================================
-# 3. SIDEBAR — CONTROL PANEL
+# 3. SIDEBAR — TACTICAL CONTROL PANEL
 # =============================================================================
 tampilkan_html(
     """
-    <div class="brand">
-        <div class="brand-logo">⚽</div>
+    <div class="club-brand">
+        <div class="club-crest">FC</div>
         <div>
-            <div class="brand-name">MergeSort Lab</div>
-            <div class="brand-sub">Tubes AKA · Kelompok 8</div>
+            <div class="club-title">FIFA Stats Lab</div>
+            <div class="club-sub">Merge Sort Analytics · Kel. 8</div>
         </div>
     </div>
-    <div class="side-label">DATA</div>
+    <div class="side-sec">1 · Data Skuad & Atribut</div>
     """,
     target=st.sidebar,
 )
 
 dataset_ada = {lbl: fn for lbl, fn in PILIHAN_DATASET.items() if (DATA_DIR / fn).exists()}
-nama_ds = st.sidebar.selectbox("Dataset FIFA", list(dataset_ada.keys()))
+nama_ds = st.sidebar.selectbox("Edisi Dataset FIFA", list(dataset_ada.keys()))
 data_pemain, kolom_angka = muat_dataset(dataset_ada[nama_ds])
 maks_data = len(data_pemain)
 
-kolom_urut = st.sidebar.selectbox("Statistik yang diurutkan", kolom_angka, format_func=lambda k: LABEL_STATISTIK.get(k, k))
-arah = st.sidebar.selectbox("Arah urutan", ["Tertinggi → Terendah", "Terendah → Tertinggi"])
+kolom_urut = st.sidebar.selectbox("Statistik Pemain", kolom_angka, format_func=lambda k: LABEL_STATISTIK.get(k, k))
+arah = st.sidebar.selectbox("Urutan Klasemen", ["Tertinggi → Terendah", "Terendah → Tertinggi"])
 urut_naik = arah.startswith("Terendah")
 
-tampilkan_html('<div class="side-label">ALGORITMA</div>', target=st.sidebar)
-metode = st.sidebar.radio("Metode Merge Sort", ["Keduanya (bandingkan)", "Iteratif (Bottom-Up)", "Rekursif (Top-Down)"])
-skenario = st.sidebar.selectbox("Kondisi data", ["Acak (Average Case)", "Terurut (Best Case)", "Terbalik (Worst Case)"])
+tampilkan_html('<div class="side-sec">2 · Taktik Algoritma</div>', target=st.sidebar)
+metode = st.sidebar.radio("Pilih Metode", ["Keduanya (Head-to-Head)", "Iteratif (Bottom-Up)", "Rekursif (Top-Down)"])
+skenario = st.sidebar.selectbox("Kondisi Awal Data", ["Acak (Average Case)", "Terurut (Best Case)", "Terbalik (Worst Case)"])
 
-tampilkan_html('<div class="side-label">UKURAN INPUT</div>', target=st.sidebar)
-ukuran_n = st.sidebar.number_input(f"Jumlah pemain n (maks {maks_data:,})", min_value=10, max_value=maks_data, value=min(1000, maks_data), step=250)
-ulang_k = st.sidebar.slider("Pengulangan rata-rata (K)", min_value=1, max_value=15, value=3)
+tampilkan_html('<div class="side-sec">3 · Ukuran Skuad (Input n)</div>', target=st.sidebar)
+ukuran_n = st.sidebar.number_input(f"Jumlah Pemain n (Maks {maks_data:,})", min_value=10, max_value=maks_data, value=min(1000, maks_data), step=250)
+ulang_k = st.sidebar.slider("Jumlah Pertandingan Uji (K)", min_value=1, max_value=15, value=3)
 
 st.sidebar.write("")
-btn_uji = st.sidebar.button("▶  Jalankan Pengujian", type="primary", use_container_width=True)
-btn_auto = st.sidebar.button("Uji Otomatis (Multi-n)", use_container_width=True)
-btn_reset = st.sidebar.button("Reset Hasil", use_container_width=True)
+btn_uji = st.sidebar.button("⚽  Kick-Off Pengujian", type="primary", use_container_width=True)
+btn_auto = st.sidebar.button("📊  Full Season Benchmark (Multi-n)", use_container_width=True)
+btn_reset = st.sidebar.button("🔄  Reset Papan Skor", use_container_width=True)
 
 tampilkan_html(
     """
-    <div class="side-promo">
-        <b>💡 Tips</b>
-        <p>Klik <b>Uji Otomatis</b> untuk menguji n = 100 hingga seluruh data sekaligus, lalu unduh grafiknya untuk laporan.</p>
+    <div class="pitch-mini-card">
+        <b>🏟️ Info Lapangan</b>
+        <p>Gunakan <b>Full Season Benchmark</b> untuk membandingkan kurva O(n log n) dari 100 hingga ribuan pemain sekaligus.</p>
     </div>
     """,
     target=st.sidebar,
@@ -186,7 +201,7 @@ tampilkan_html(
 
 
 # =============================================================================
-# 4. MENJALANKAN ALGORITMA & MENYIMPAN RIWAYAT
+# 4. EKSEKUSI ALGORITMA & PENYIMPANAN SKOR
 # =============================================================================
 konfig_aktif = (nama_ds, kolom_urut, urut_naik, skenario)
 if "riwayat" not in st.session_state or btn_reset or st.session_state.get("konfig_aktif") != konfig_aktif:
@@ -200,12 +215,12 @@ def jalankan_uji(n_uji, pilihan_metode, k_loop):
     sampel = siapkan_potongan_data(data_pemain, n_uji, skenario, kolom_urut, urut_naik)
     baris = st.session_state.riwayat.get(n_uji, {"n": n_uji, "iteratif": None, "rekursif": None, "perbandingan": 0})
 
-    if pilihan_metode in ("Keduanya (bandingkan)", "Iteratif (Bottom-Up)"):
+    if pilihan_metode in ("Keduanya (Head-to-Head)", "Iteratif (Bottom-Up)"):
         waktu, hasil, cmp = ms.ukur_waktu(ms.merge_sort_iteratif, sampel, kolom_urut, urut_naik, k_loop)
         baris["iteratif"], baris["perbandingan"] = waktu, cmp
         st.session_state.hasil_urut = hasil
 
-    if pilihan_metode in ("Keduanya (bandingkan)", "Rekursif (Top-Down)"):
+    if pilihan_metode in ("Keduanya (Head-to-Head)", "Rekursif (Top-Down)"):
         waktu, hasil, cmp = ms.ukur_waktu(ms.merge_sort_rekursif, sampel, kolom_urut, urut_naik, k_loop)
         baris["rekursif"], baris["perbandingan"] = waktu, cmp
         st.session_state.hasil_urut = hasil
@@ -213,54 +228,53 @@ def jalankan_uji(n_uji, pilihan_metode, k_loop):
     st.session_state.riwayat[n_uji] = baris
 
 
-# Pengujian awal ringan agar halaman langsung berisi grafik
 if not st.session_state.sudah_init and not btn_reset:
     for n_awal in [100, 500, 1000, 2500]:
         if n_awal <= maks_data:
-            jalankan_uji(n_awal, "Keduanya (bandingkan)", 2)
+            jalankan_uji(n_awal, "Keduanya (Head-to-Head)", 2)
     st.session_state.sudah_init = True
 
 if btn_uji:
-    with st.spinner(f"Mengurutkan {ukuran_n:,} pemain..."):
+    with st.spinner(f"Mengurutkan {ukuran_n:,} pemain di lapangan..."):
         jalankan_uji(int(ukuran_n), metode, int(ulang_k))
 
 if btn_auto:
     daftar_n = [n for n in [100, 500, 1000, 2500, 5000, 10000, maks_data] if n <= maks_data]
-    progres = st.progress(0, text="Menjalankan pengujian...")
+    progres = st.progress(0, text="Memulai Full Season Benchmark...")
     st.session_state.riwayat = {}
     for i, n_uji in enumerate(daftar_n):
-        progres.progress((i + 1) / len(daftar_n), text=f"Menguji n = {n_uji:,}")
-        jalankan_uji(n_uji, "Keduanya (bandingkan)", int(ulang_k))
+        progres.progress((i + 1) / len(daftar_n), text=f"Matchday {i + 1}/{len(daftar_n)} · n = {n_uji:,} pemain")
+        jalankan_uji(n_uji, "Keduanya (Head-to-Head)", int(ulang_k))
     progres.empty()
 
 riwayat = sorted(st.session_state.riwayat.values(), key=lambda r: r["n"])
 
 
 # =============================================================================
-# 5. HEADER, HERO & KARTU RINGKASAN
+# 5. MATCHDAY BROADCAST BAR, STADIUM HERO & SCOREBOARD KPI
 # =============================================================================
 tampilkan_html(
     f"""
-    <div class="page-head">
-        <div>
-            <h1>Dashboard</h1>
-            <p>Bandingkan kecepatan Merge Sort iteratif dan rekursif pada data pemain FIFA.</p>
+    <div class="matchday-bar">
+        <div class="md-left">
+            <span class="md-live">Matchday Live</span>
+            <span>TUGAS BESAR ANALISIS KOMPLEKSITAS ALGORITMA · KELOMPOK 8</span>
         </div>
-        <div class="head-chip">📂 {html.escape(nama_ds)} · <span>{maks_data:,} pemain</span></div>
+        <div class="md-right">⚽ {html.escape(nama_ds)} ({maks_data:,} Pemain Resmi)</div>
     </div>
-    <div class="hero-card">
+    <div class="stadium-hero">
         <div>
-            <span class="hero-eyebrow">ANALISIS KOMPLEKSITAS ALGORITMA</span>
-            <div class="hero-title">Merge Sort <em>Iteratif</em> vs <em>Rekursif</em><br>untuk statistik pemain sepak bola</div>
-            <p class="hero-sub">Kedua algoritma berada di kelas waktu O(n log n). Mari buktikan lewat running time
-            pada berbagai ukuran input.</p>
-            <div class="hero-tags">
-                <span>⏱ Waktu O(n log n)</span>
-                <span>🧠 Ruang O(n)</span>
-                <span>🎯 {html.escape(LABEL_STATISTIK.get(kolom_urut, kolom_urut))}</span>
+            <span class="hero-kicker">Head-to-Head Algorithm Derby</span>
+            <h1 class="hero-title">Merge Sort <span>Iteratif</span> vs <span>Rekursif</span></h1>
+            <p class="hero-desc">Mengurutkan peringkat statistik pemain sepak bola FIFA dan membandingkan kecepatan
+            eksekusi pendekatan Bottom-Up vs Top-Down pada kelas kompleksitas O(n log n).</p>
+            <div class="hero-badges">
+                <span class="h-badge">⏱ Kompleksitas: O(n log n)</span>
+                <span class="h-badge">🧠 Memori Bantu: O(n)</span>
+                <span class="h-badge">🎯 Atribut: {html.escape(LABEL_STATISTIK.get(kolom_urut, kolom_urut))}</span>
             </div>
         </div>
-        <div class="hero-ball">⚽</div>
+        <div class="pitch-svg-box">{SVG_LAPANGAN}</div>
     </div>
     """
 )
@@ -271,175 +285,178 @@ if riwayat:
     t_rc = f"{akhir['rekursif']:.2f}<small> ms</small>" if akhir["rekursif"] is not None else "–"
     tampilkan_html(
         f"""
-        <div class="kpi-grid">
-            <div class="kpi-card feature">
-                <div class="kpi-arrow">↗</div>
-                <div class="kpi-label">Ukuran Input (n)</div>
-                <div class="kpi-value">{akhir['n']:,}</div>
-                <div class="kpi-note">{len(riwayat)} ukuran sudah diuji</div>
+        <div class="score-grid">
+            <div class="score-card sc-main">
+                <div class="kpi-lbl">Skuad Diuji (Input n)</div>
+                <div class="kpi-val">{akhir['n']:,}</div>
+                <div class="kpi-foot">{len(riwayat)} variasi ukuran masukan</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-arrow">↗</div>
-                <div class="kpi-label">Iteratif · Bottom-Up</div>
-                <div class="kpi-value">{t_it}</div>
-                <div class="kpi-note">rata-rata {ulang_k}× pengulangan</div>
+            <div class="score-card sc-home">
+                <div class="kpi-lbl">🟢 Home · Iteratif</div>
+                <div class="kpi-val">{t_it}</div>
+                <div class="kpi-foot">Bottom-Up Merge Sort</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-arrow">↗</div>
-                <div class="kpi-label">Rekursif · Top-Down</div>
-                <div class="kpi-value">{t_rc}</div>
-                <div class="kpi-note coral">rata-rata {ulang_k}× pengulangan</div>
+            <div class="score-card sc-away">
+                <div class="kpi-lbl">🔴 Away · Rekursif</div>
+                <div class="kpi-val">{t_rc}</div>
+                <div class="kpi-foot">Top-Down Merge Sort</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-arrow">↗</div>
-                <div class="kpi-label">Perbandingan</div>
-                <div class="kpi-value">{akhir['perbandingan']:,}</div>
-                <div class="kpi-note">tumbuh mengikuti n log₂ n</div>
+            <div class="score-card sc-stat">
+                <div class="kpi-lbl">⚡ Duel Perbandingan</div>
+                <div class="kpi-val">{akhir['perbandingan']:,}</div>
+                <div class="kpi-foot">Skala asimtotik n log₂ n</div>
             </div>
         </div>
         """
     )
 
-tab1, tab2, tab3 = st.tabs(["📈  Running Time", "🏆  Peringkat Pemain", "📘  Kode & Teori"])
+tab1, tab2, tab3 = st.tabs(["📊  Statistik Pertandingan (Running Time)", "🏆  Klasemen & Top Pemain FIFA", "📋  Papan Taktik (Kode & Teori)"])
 
 
 # =============================================================================
-# 6. TAB 1 — GRAFIK, RING PERBANDINGAN & TABEL
+# 6. TAB 1 — GRAFIK RUNNING TIME, HEAD-TO-HEAD BAR & TABEL SKOR
 # =============================================================================
 with tab1:
     if not riwayat:
-        st.info("Hasil sudah di-reset. Klik **Jalankan Pengujian** atau **Uji Otomatis** di sidebar.")
+        st.info("Papan skor kosong. Klik **⚽ Kick-Off Pengujian** atau **📊 Full Season Benchmark** di panel kiri.")
     else:
         df = pd.DataFrame(riwayat)
-        kiri, kanan = st.columns([2.1, 1], gap="medium")
+        kiri, kanan = st.columns([2.05, 1], gap="medium")
 
-        # --- Grafik garis running time ---
         with kiri:
             with kartu("grafik"):
-                tampilkan_html('<p class="card-title">Grafik Running Time</p><p class="card-sub">Rata-rata waktu eksekusi (ms) terhadap ukuran input n</p>')
+                tampilkan_html('<p class="sec-title">Grafik Perbandingan Running Time</p><p class="sec-sub">Waktu rata-rata (ms) berdasarkan jumlah pemain n</p>')
 
-                fig, ax = plt.subplots(figsize=(7.6, 3.7), dpi=140)
-                fig.patch.set_facecolor("white")
-                ax.set_facecolor("white")
+                fig, ax = plt.subplots(figsize=(7.5, 3.7), dpi=140)
+                fig.patch.set_facecolor("#ffffff")
+                ax.set_facecolor("#f9fbfa")
 
                 df_it = df.dropna(subset=["iteratif"])
                 df_rc = df.dropna(subset=["rekursif"])
                 if not df_it.empty:
-                    ax.plot(df_it["n"], df_it["iteratif"], "-o", color=WARNA_ITERATIF, linewidth=2.6,
-                            markersize=7, markerfacecolor="white", markeredgewidth=2, label="Iteratif (Bottom-Up)")
-                    ax.fill_between(df_it["n"], df_it["iteratif"], color=WARNA_ITERATIF, alpha=0.07)
+                    ax.plot(df_it["n"], df_it["iteratif"], "-o", color=WARNA_ITERATIF, linewidth=2.7,
+                            markersize=7, markerfacecolor="#fff", markeredgewidth=2.2, label="Iteratif · Bottom-Up (Home)")
+                    ax.fill_between(df_it["n"], df_it["iteratif"], color=WARNA_ITERATIF, alpha=0.10)
                 if not df_rc.empty:
-                    ax.plot(df_rc["n"], df_rc["rekursif"], "-o", color=WARNA_REKURSIF, linewidth=2.6,
-                            markersize=7, markerfacecolor="white", markeredgewidth=2, label="Rekursif (Top-Down)")
-                    ax.fill_between(df_rc["n"], df_rc["rekursif"], color=WARNA_REKURSIF, alpha=0.06, hatch="////", edgecolor=WARNA_REKURSIF, linewidth=0)
+                    ax.plot(df_rc["n"], df_rc["rekursif"], "-s", color=WARNA_REKURSIF, linewidth=2.7,
+                            markersize=6.5, markerfacecolor="#fff", markeredgewidth=2.2, label="Rekursif · Top-Down (Away)")
+                    ax.fill_between(df_rc["n"], df_rc["rekursif"], color=WARNA_REKURSIF, alpha=0.08)
 
-                ax.set_xlabel("Ukuran input n (pemain)", color="#75807a", fontsize=9)
-                ax.set_ylabel("Waktu (ms)", color="#75807a", fontsize=9)
-                ax.tick_params(colors="#75807a", labelsize=8.5, length=0)
-                ax.grid(axis="y", color="#e9ece7", linewidth=1)
-                for sisi in ("top", "right", "left"):
+                ax.set_xlabel("Jumlah Pemain FIFA (Input Size n)", color="#37003c", fontsize=9, fontweight="bold")
+                ax.set_ylabel("Waktu Eksekusi (ms)", color="#37003c", fontsize=9, fontweight="bold")
+                ax.tick_params(colors="#6b7280", labelsize=8.5)
+                ax.grid(axis="y", color="#e5e7eb", linestyle="--", linewidth=0.9)
+                for sisi in ("top", "right"):
                     ax.spines[sisi].set_visible(False)
-                ax.spines["bottom"].set_color("#dfe4dc")
-                ax.legend(frameon=False, fontsize=8.5, loc="upper left")
+                for sisi in ("bottom", "left"):
+                    ax.spines[sisi].set_color("#d1d5db")
+                ax.legend(frameon=True, facecolor="#ffffff", edgecolor="#e5e7eb", fontsize=8.5, loc="upper left")
                 fig.tight_layout()
                 st.pyplot(fig)
 
                 buf = io.BytesIO()
-                fig.savefig(buf, format="png", dpi=200, facecolor="white")
+                fig.savefig(buf, format="png", dpi=200, facecolor="#ffffff")
                 plt.close(fig)
-                st.download_button("⬇  Unduh grafik (PNG)", buf.getvalue(), "grafik_running_time.png", "image/png")
+                st.download_button("⬇  Unduh Grafik Pertandingan (PNG)", buf.getvalue(), "grafik_mergesort_fifa.png", "image/png")
 
-        # --- Ring: berapa persen pengujian Iteratif lebih cepat ---
         with kanan:
-            with kartu("ring"):
+            with kartu("h2h"):
                 lengkap = [r for r in riwayat if r["iteratif"] is not None and r["rekursif"] is not None]
                 menang_it = sum(1 for r in lengkap if r["iteratif"] <= r["rekursif"])
-                persen = round(menang_it / len(lengkap) * 100) if lengkap else 0
-                ring_bg = (
-                    f"conic-gradient({WARNA_ITERATIF} 0 {persen}%, transparent {persen}% 100%), "
-                    f"repeating-linear-gradient(45deg, {WARNA_REKURSIF} 0 3px, #fde3d6 3px 7px)"
-                )
+                menang_rc = len(lengkap) - menang_it
+                p_it = round(menang_it / len(lengkap) * 100) if lengkap else 50
+                p_rc = 100 - p_it
+
                 tampilkan_html(
                     f"""
-                    <p class="card-title">Siapa Lebih Cepat?</p>
-                    <p class="card-sub">Dari {len(lengkap)} pengujian yang menjalankan keduanya</p>
-                    <div class="ring-wrap">
-                        <div class="ring" style="background: {ring_bg};">
-                            <div class="ring-hole ring-center">
-                                <b>{persen}%</b>
-                                <span>Iteratif unggul</span>
-                            </div>
+                    <p class="sec-title">Head-to-Head</p>
+                    <p class="sec-sub">Dominasi kecepatan dari {len(lengkap)} ukuran uji</p>
+                    <div class="h2h-teams">
+                        <div class="h2h-side h2h-home">
+                            <b>Iteratif</b>
+                            <div class="h2h-big">{p_it}%</div>
+                        </div>
+                        <div class="h2h-side h2h-away">
+                            <b>Rekursif</b>
+                            <div class="h2h-big">{p_rc}%</div>
                         </div>
                     </div>
-                    <div class="legend">
-                        <span><i class="dot dot-iter"></i>Iteratif ({menang_it})</span>
-                        <span><i class="dot dot-rec"></i>Rekursif ({len(lengkap) - menang_it})</span>
+                    <div class="h2h-bar">
+                        <div class="h2h-fill-home" style="width:{p_it}%"></div>
+                        <div class="h2h-fill-away" style="width:{p_rc}%"></div>
+                    </div>
+                    <div class="match-fact">
+                        <b>Skor Kemenangan:</b> Iteratif unggul di <b>{menang_it}</b> ukuran uji, Rekursif unggul di <b>{menang_rc}</b> ukuran uji.
+                    </div>
+                    <div class="match-fact">
+                        <b>Analisis Taktis:</b> Iteratif umumnya sedikit lebih unggul karena tidak memiliki beban pemanggilan <i>call stack</i> rekursif.
                     </div>
                     """
                 )
 
-        # --- Tabel perbandingan ---
         with kartu("tabel"):
             baris_html = ""
             for r in riwayat:
                 it_txt = f"{r['iteratif']:.4f}" if r["iteratif"] is not None else "–"
                 rc_txt = f"{r['rekursif']:.4f}" if r["rekursif"] is not None else "–"
                 if r["iteratif"] is not None and r["rekursif"] is not None:
-                    selisih = abs(r["iteratif"] - r["rekursif"])
-                    pemenang = ('<span class="tag tag-iter">Iteratif</span>' if r["iteratif"] <= r["rekursif"]
-                                else '<span class="tag tag-rec">Rekursif</span>')
-                    selisih_txt = f"{selisih:.4f} ms"
+                    selisih = f"{abs(r['iteratif'] - r['rekursif']):.4f} ms"
+                    unggul = ('<span class="tag tag-iter">Iteratif</span>' if r["iteratif"] <= r["rekursif"]
+                              else '<span class="tag tag-rec">Rekursif</span>')
                 else:
-                    pemenang, selisih_txt = "–", "–"
-                baris_html += (f"<tr><td><b>{r['n']:,}</b></td><td>{it_txt}</td><td>{rc_txt}</td>"
-                               f"<td>{selisih_txt}</td><td>{r['perbandingan']:,}</td><td>{pemenang}</td></tr>")
+                    selisih, unggul = "–", "–"
+                baris_html += (f"<tr><td><b>{r['n']:,} Pemain</b></td><td>{it_txt}</td><td>{rc_txt}</td>"
+                               f"<td>{selisih}</td><td>{r['perbandingan']:,}</td><td>{unggul}</td></tr>")
 
             tampilkan_html(
                 f"""
-                <p class="card-title">Tabel Perbandingan Running Time</p>
-                <p class="card-sub">Rata-rata dari K = {ulang_k} kali pengulangan · kondisi data: {html.escape(skenario)}</p>
+                <p class="sec-title">Tabel Hasil Pertandingan Running Time</p>
+                <p class="sec-sub">Rata-rata dari K = {ulang_k} kali percobaan · Kondisi: {html.escape(skenario)}</p>
                 <div class="tbl-wrap">
                     <table class="tbl">
                         <thead><tr>
-                            <th>INPUT (n)</th><th>ITERATIF (ms)</th><th>REKURSIF (ms)</th>
-                            <th>SELISIH</th><th>PERBANDINGAN</th><th>LEBIH CEPAT</th>
+                            <th>UKURAN SKUAD (n)</th><th>ITERATIF (ms)</th><th>REKURSIF (ms)</th>
+                            <th>SELISIH WAKTU</th><th>PERBANDINGAN</th><th>PEMENANG</th>
                         </tr></thead>
                         <tbody>{baris_html}</tbody>
                     </table>
                 </div>
                 """
             )
-            df_unduh = df.rename(columns={"n": "Input Size (n)", "iteratif": "Iteratif (ms)", "rekursif": "Rekursif (ms)", "perbandingan": "Perbandingan"})
+            df_csv = df.rename(columns={"n": "Input Size (n)", "iteratif": "Iteratif (ms)", "rekursif": "Rekursif (ms)", "perbandingan": "Perbandingan"})
             st.write("")
-            st.download_button("⬇  Unduh tabel (CSV)", df_unduh.to_csv(index=False).encode("utf-8"), "tabel_running_time.csv", "text/csv")
+            st.download_button("⬇  Unduh Tabel Skor (CSV)", df_csv.to_csv(index=False).encode("utf-8"), "tabel_mergesort_fifa.csv", "text/csv")
 
 
 # =============================================================================
-# 7. TAB 2 — PODIUM & PERINGKAT PEMAIN
+# 7. TAB 2 — KARTU TOP-3 ALA EA FC / FUT & KLASEMEN PEMAIN
 # =============================================================================
 with tab2:
     hasil = st.session_state.hasil_urut or ms.merge_sort_iteratif(data_pemain[:300], kolom_urut, urut_naik)[0]
     label_kol = LABEL_STATISTIK.get(kolom_urut, kolom_urut)
 
     if len(hasil) >= 3:
-        kartu_podium = ""
+        kartu_fut = ""
         for i in range(3):
             p = hasil[i]
-            kartu_podium += f"""
-            <div class="pod-card {'first' if i == 0 else ''}">
-                <div class="pod-rank rk-{i + 1}">{i + 1}</div>
-                <div class="pod-avatar av-{i + 1}">{html.escape(inisial(p['Name']))}</div>
+            kartu_fut += f"""
+            <div class="fut-card {'gold' if i == 0 else ''}">
+                <div class="fut-rank">#{i + 1}</div>
+                <div class="fut-badge">
+                    <span class="fut-ovr">{int(p.get('Overall', 0))}</span>
+                    <span class="fut-pos">{html.escape(p['Posisi'])}</span>
+                </div>
                 <div>
-                    <div class="pod-name">{html.escape(p['Name'])}</div>
-                    <div class="pod-meta">{html.escape(p['Club'])} · {html.escape(p['Posisi'])}</div>
-                    <span class="pod-score">{html.escape(label_kol)}: {html.escape(format_angka(p[kolom_urut], kolom_urut))}</span>
+                    <div class="fut-name">{html.escape(p['Name'])}</div>
+                    <div class="fut-club">{html.escape(p['Club'])} · {html.escape(p['Nationality'])}</div>
+                    <span class="fut-stat">{html.escape(label_kol)}: {html.escape(format_angka(p[kolom_urut], kolom_urut))}</span>
                 </div>
             </div>"""
-        tampilkan_html(f'<div class="podium">{kartu_podium}</div>')
+        tampilkan_html(f'<div class="fut-grid">{kartu_fut}</div>')
 
-    with kartu("pemain"):
-        tampilkan_html(f'<p class="card-title">Daftar Peringkat</p><p class="card-sub">Hasil Merge Sort berdasarkan {html.escape(label_kol)}</p>')
-        cari = st.text_input("Cari pemain", placeholder="🔍  Ketik nama pemain, klub, negara, atau posisi...", label_visibility="collapsed")
+    with kartu("klasemen"):
+        tampilkan_html(f'<p class="sec-title">Klasemen Statistik Pemain</p><p class="sec-sub">Diurutkan dengan Merge Sort berdasarkan {html.escape(label_kol)} (4 teratas ditandai zona hijau)</p>')
+        cari = st.text_input("Cari pemain", placeholder="🔍  Cari nama pemain, klub, negara, atau posisi (contoh: Messi, Real Madrid, ST)...", label_visibility="collapsed")
         if cari:
             q = cari.lower()
             hasil = [p for p in hasil if q in p["Name"].lower() or q in p["Club"].lower()
@@ -447,20 +464,21 @@ with tab2:
 
         baris_pemain = ""
         for i, p in enumerate(hasil[:150]):
+            zona = "class='ucl-spot'" if i < 4 else ""
             baris_pemain += (
-                f"<tr><td><b>{i + 1}</b></td>"
+                f"<tr {zona}><td><b>{i + 1}</b></td>"
                 f"<td class='who'><b>{html.escape(p['Name'])}</b><span>{html.escape(p['Nationality'])}</span></td>"
                 f"<td>{html.escape(p['Club'])}</td>"
                 f"<td><span class='pos {kelas_posisi(p['Posisi'])}'>{html.escape(p['Posisi'])}</span></td>"
-                f"<td>{int(p.get('Age', 0))}</td><td>{int(p.get('Overall', 0))}</td>"
-                f"<td class='score'>{html.escape(format_angka(p[kolom_urut], kolom_urut))}</td></tr>"
+                f"<td>{int(p.get('Age', 0))}</td><td><b>{int(p.get('Overall', 0))}</b></td>"
+                f"<td class='score-hi'>{html.escape(format_angka(p[kolom_urut], kolom_urut))}</td></tr>"
             )
         tampilkan_html(
             f"""
             <div class="tbl-wrap">
                 <table class="tbl">
                     <thead><tr>
-                        <th>#</th><th>PEMAIN</th><th>KLUB</th><th>POSISI</th><th>USIA</th><th>OVR</th>
+                        <th>POS</th><th>PEMAIN</th><th>KLUB</th><th>PERAN</th><th>USIA</th><th>OVR</th>
                         <th>{html.escape(label_kol.upper())}</th>
                     </tr></thead>
                     <tbody>{baris_pemain}</tbody>
@@ -471,24 +489,29 @@ with tab2:
 
 
 # =============================================================================
-# 8. TAB 3 — KODE SEDERHANA & TEORI KOMPLEKSITAS
+# 8. TAB 3 — PAPAN TAKTIK: KODE SEDERHANA & TEORI O(n log n)
 # =============================================================================
 with tab3:
     tampilkan_html(
         """
-        <div class="case-grid">
-            <div class="case c-mint"><div class="case-ico">↗</div>
-                <div><b>Best Case</b><span>Data sudah terurut · O(n log n)</span></div></div>
-            <div class="case c-lilac"><div class="case-ico">≈</div>
-                <div><b>Average Case</b><span>Data acak · O(n log n)</span></div></div>
-            <div class="case c-peach"><div class="case-ico">↘</div>
-                <div><b>Worst Case</b><span>Data terbalik · O(n log n)</span></div></div>
+        <div class="tactic-grid">
+            <div class="tactic-card tc-best">
+                <b>🟢 Best Case · O(n log n)</b>
+                <span>Data sudah terurut (~½ n log₂ n perbandingan)</span>
+            </div>
+            <div class="tactic-card tc-avg">
+                <b>🔵 Average Case · O(n log n)</b>
+                <span>Data pemain acak (~n log₂ n perbandingan)</span>
+            </div>
+            <div class="tactic-card tc-worst">
+                <b>🔴 Worst Case · O(n log n)</b>
+                <span>Urutan terbalik / berselang-seling</span>
+            </div>
         </div>
-        <div class="note">
-            <b>Kenapa selalu O(n log n)?</b> Data dibagi dua terus-menerus sehingga ada <b>log₂ n</b> tingkat.
-            Di setiap tingkat, fungsi <code>merge()</code> menyentuh semua <b>n</b> elemen satu kali.
-            Jadi total kerjanya <b>n × log₂ n</b>, apa pun kondisi datanya. Versi rekursif memakai
-            <i>call stack</i> sedalam log₂ n, sedangkan versi iteratif tidak memerlukannya.
+        <div class="tactic-note">
+            <b>📋 Catatan Taktik Kompleksitas:</b> Baik <b>Merge Sort Iteratif</b> maupun <b>Rekursif</b> membagi dan
+            menggabungkan daftar pemain sebanyak <b>log₂(n)</b> babak. Di setiap babak, fungsi <code>merge()</code>
+            memproses seluruh <b>n</b> pemain satu kali, sehingga total waktunya selalu konsisten di kelas <b>O(n log n)</b>.
         </div>
         """
     )
@@ -496,12 +519,12 @@ with tab3:
     kol_it, kol_rc = st.columns(2, gap="medium")
     with kol_it:
         with kartu("kode_it"):
-            tampilkan_html('<span class="code-chip chip-iter">1 · Merge Sort Iteratif (Bottom-Up)</span>')
+            tampilkan_html('<span class="team-chip team-home">🟢 Home · Merge Sort Iteratif (Bottom-Up)</span>')
             st.code(inspect.getsource(ms.merge_sort_iteratif), language="python")
     with kol_rc:
         with kartu("kode_rc"):
-            tampilkan_html('<span class="code-chip chip-rec">2 · Merge Sort Rekursif (Top-Down)</span>')
+            tampilkan_html('<span class="team-chip team-away">🔴 Away · Merge Sort Rekursif (Top-Down)</span>')
             st.code(inspect.getsource(ms.merge_sort_rekursif), language="python")
 
-    with st.expander("Lihat fungsi merge() yang dipakai keduanya"):
+    with st.expander("Lihat Kode Fungsi merge() (Wasit Penggabung Subarray)"):
         st.code(inspect.getsource(ms.merge), language="python")

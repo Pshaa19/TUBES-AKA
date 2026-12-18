@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <title>Merge Sort FIFA — Tubes AKA (Python + Streamlit)</title>
+        <title>FIFA Matchday Analytics — Merge Sort (Tubes AKA)</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css" />
         <style>
             html, body, #root {
@@ -22,11 +22,11 @@
             mount(
                 {
                     requirements: ["pandas", "matplotlib"],
-                    entrypoint: "app.py",
+                    entrypoint: "src/app.py",
                     files: {
-                        "app.py": { url: "./app.py" },
-                        "mergesort.py": { url: "./mergesort.py" },
-                        "style.css": { url: "./style.css" },
+                        "src/app.py": { url: "./src/app.py" },
+                        "src/mergesort.py": { url: "./src/mergesort.py" },
+                        "web/style.css": { url: "./web/style.css" },
                         "site_data_url.txt": new URL("./data/", window.location.href).href,
                         "data/FIFA23_official_data.csv": { url: "./data/FIFA23_official_data.csv" }
                     },

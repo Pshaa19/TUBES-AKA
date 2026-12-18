@@ -8,7 +8,14 @@ import html
 import inspect
 import io
 import random
+import sys
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+SRC_DIR = Path(__file__).resolve().parent if "__file__" in globals() else Path("src")
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -21,9 +28,10 @@ import mergesort as ms
 # =============================================================================
 st.set_page_config(page_title="FIFA Matchday Analytics — Merge Sort", page_icon="⚽", layout="wide")
 
-BASE_DIR = Path(__file__).resolve().parent if "__file__" in globals() else Path(".")
-DATA_DIR = BASE_DIR / "data" if (BASE_DIR / "data").exists() else Path("data")
-CSS_FILE = BASE_DIR / "style.css" if (BASE_DIR / "style.css").exists() else Path("style.css")
+ROOT_DIR = SRC_DIR.parent if SRC_DIR.name == "src" else SRC_DIR
+DATA_DIR = ROOT_DIR / "data" if (ROOT_DIR / "data").exists() else Path("data")
+CSS_FILE = ROOT_DIR / "web" / "style.css" if (ROOT_DIR / "web" / "style.css").exists() else Path("web/style.css")
+SITE_URL_FILE = ROOT_DIR / "site_data_url.txt" if (ROOT_DIR / "site_data_url.txt").exists() else Path("site_data_url.txt")
 
 WARNA_ITERATIF = "#00b865"   # Pitch Emerald Green (Home)
 WARNA_REKURSIF = "#ff2882"   # Matchday Magenta Pink (Away)
@@ -119,7 +127,7 @@ def muat_dataset(nama_file):
     else:
         # Mode browser (GitHub Pages / Stlite): ambil CSV dari folder ./data/ sesuai pilihan
         import pyodide.http
-        base_url = Path("site_data_url.txt").read_text(encoding="utf-8").strip()
+        base_url = SITE_URL_FILE.read_text(encoding="utf-8").strip()
         sumber_csv = pyodide.http.open_url(base_url + nama_file)
 
     df = pd.read_csv(sumber_csv)
@@ -197,7 +205,7 @@ tampilkan_html(
     target=st.sidebar,
 )
 
-mode_browser = Path("site_data_url.txt").exists()
+mode_browser = SITE_URL_FILE.exists()
 dataset_ada = {
     lbl: fn for lbl, fn in PILIHAN_DATASET.items()
     if mode_browser or (DATA_DIR / fn).exists()

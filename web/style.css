@@ -153,6 +153,17 @@ div[data-testid="stTextInput"] input {
     color: var(--ink) !important;
 }
 
+div[data-baseweb="popover"],
+ul[data-baseweb="menu"],
+li[role="option"] {
+    background: #ffffff !important;
+    color: var(--ink) !important;
+}
+
+section[data-testid="stSidebar"] div[role="radiogroup"] p {
+    color: var(--ink) !important;
+}
+
 .stButton > button {
     border-radius: 10px !important;
     font-weight: 700 !important;

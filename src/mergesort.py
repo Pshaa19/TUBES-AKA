@@ -56,7 +56,7 @@ def merge_sort_iteratif(data, kolom, naik=False):
     """
     1. MERGE SORT ITERATIF (Bottom-Up)
     Mengurutkan dari bawah ke atas tanpa rekursi:
-    menggabungkan blok berukuran 1, 2, 4, 8, 16, ... hingga ukuran >= n.
+    menggabungkan blok ukuran 1, 2, 4, 8, ... hingga >= n.
     """
     arr = list(data)
     n = len(arr)
@@ -76,8 +76,8 @@ def merge_sort_iteratif(data, kolom, naik=False):
 def merge_sort_rekursif(data, kolom, naik=False):
     """
     2. MERGE SORT REKURSIF (Top-Down)
-    Membagi list menjadi dua bagian secara rekursif sampai tersisa 1 elemen,
-    lalu menggabungkannya kembali menggunakan fungsi merge().
+    Membagi list secara rekursif hingga tersisa 1 elemen,
+    lalu menggabungkannya kembali dengan fungsi merge().
     """
     arr = list(data)
 

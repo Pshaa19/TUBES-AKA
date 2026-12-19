@@ -193,12 +193,23 @@ section[data-testid="stSidebar"] div[role="radiogroup"] p {
     background: #faf5fb !important;
 }
 
-.stDownloadButton > button {
+.stDownloadButton > button,
+a.dl-btn {
+    display: inline-block;
+    text-decoration: none !important;
     background: var(--pl-emerald) !important;
     color: #ffffff !important;
     border: none !important;
     border-radius: 10px !important;
     font-weight: 700 !important;
+    font-size: 0.85rem !important;
+    padding: 0.52rem 1.05rem !important;
+    transition: filter 0.14s ease !important;
+}
+
+a.dl-btn:hover {
+    filter: brightness(0.94);
+    color: #ffffff !important;
 }
 
 /* ---------- Top Matchday Broadcast Bar ---------- */

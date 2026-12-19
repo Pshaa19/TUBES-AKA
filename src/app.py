@@ -4,6 +4,7 @@ Aplikasi Web Analisis Kompleksitas Algoritma Merge Sort (Iteratif vs Rekursif)
 Studi Kasus: Pengurutan Data Statistik Pemain Sepak Bola FIFA
 """
 
+import base64
 import html
 import inspect
 import io
@@ -40,6 +41,11 @@ WARNA_REKURSIF = "#ff2882"   # Matchday Magenta Pink (Away)
 def tampilkan_html(kode_html, target=st):
     bersih = "\n".join(baris.strip() for baris in kode_html.splitlines() if baris.strip())
     target.markdown(bersih, unsafe_allow_html=True)
+
+
+def tombol_unduh(label, data_bytes, nama_file, mime):
+    b64 = base64.b64encode(data_bytes).decode("ascii")
+    tampilkan_html(f'<a class="dl-btn" href="data:{mime};base64,{b64}" download="{html.escape(nama_file)}">{html.escape(label)}</a>')
 
 
 def kartu(nama):
@@ -422,59 +428,70 @@ with tab1:
                 buf = io.BytesIO()
                 fig.savefig(buf, format="png", dpi=200, facecolor="#ffffff")
                 plt.close(fig)
-                st.download_button("⬇  Unduh Grafik Pertandingan (PNG)", buf.getvalue(), "grafik_mergesort_fifa.png", "image/png")
+                tombol_unduh("⬇  Unduh Grafik Pertandingan (PNG)", buf.getvalue(), "grafik_mergesort_fifa.png", "image/png")
 
         with kanan:
             with kartu("h2h"):
                 lengkap = [r for r in riwayat if r["iteratif"] is not None and r["rekursif"] is not None]
-                menang_it = sum(1 for r in lengkap if r["iteratif"] <= r["rekursif"])
-                menang_rc = len(lengkap) - menang_it
-                p_it = round(menang_it / len(lengkap) * 100) if lengkap else 50
-                p_rc = 100 - p_it
-
-                if menang_rc > menang_it:
-                    analisis_taktis = (
-                        "Rekursif (Top-Down) unggul pada data uji ini karena pembagian subarray tengah "
-                        "lebih seimbang saat ukuran n bukan pangkat 2, sehingga menghasilkan lebih sedikit perbandingan "
-                        "(meski memakai <i>call stack</i> O(log n))."
-                    )
-                elif menang_it > menang_rc:
-                    analisis_taktis = (
-                        "Iteratif (Bottom-Up) unggul pada data uji ini karena tidak memiliki beban pemanggilan "
-                        "<i>call stack</i> rekursif (stack space O(1))."
+                if not lengkap:
+                    tampilkan_html(
+                        """
+                        <p class="sec-title">Head-to-Head</p>
+                        <p class="sec-sub">Menunggu hasil kedua algoritma</p>
+                        <div class="match-fact">
+                            Jalankan <b>Iteratif</b> dan <b>Rekursif</b> pada ukuran <b>n</b> yang sama (atau pilih <b>Keduanya</b>) untuk melihat skor perbandingan kecepatan Head-to-Head.
+                        </div>
+                        """
                     )
                 else:
-                    analisis_taktis = (
-                        "Performa keduanya seimbang pada ukuran uji ini; keduanya sama-sama berada di kelas "
-                        "kompleksitas waktu Θ(n log n)."
-                    )
+                    menang_it = sum(1 for r in lengkap if r["iteratif"] <= r["rekursif"])
+                    menang_rc = len(lengkap) - menang_it
+                    p_it = round(menang_it / len(lengkap) * 100)
+                    p_rc = 100 - p_it
 
-                tampilkan_html(
-                    f"""
-                    <p class="sec-title">Head-to-Head</p>
-                    <p class="sec-sub">Dominasi kecepatan dari {len(lengkap)} ukuran uji</p>
-                    <div class="h2h-teams">
-                        <div class="h2h-side h2h-home">
-                            <b>Iteratif</b>
-                            <div class="h2h-big">{p_it}%</div>
+                    if menang_rc > menang_it:
+                        analisis_taktis = (
+                            "Rekursif (Top-Down) unggul pada data uji ini karena pembagian subarray tengah "
+                            "lebih seimbang saat ukuran n bukan pangkat 2, sehingga menghasilkan lebih sedikit perbandingan "
+                            "(meski memakai <i>call stack</i> O(log n))."
+                        )
+                    elif menang_it > menang_rc:
+                        analisis_taktis = (
+                            "Iteratif (Bottom-Up) unggul pada data uji ini karena tidak memiliki beban pemanggilan "
+                            "<i>call stack</i> rekursif (stack space O(1))."
+                        )
+                    else:
+                        analisis_taktis = (
+                            "Performa keduanya seimbang pada ukuran uji ini; keduanya sama-sama berada di kelas "
+                            "kompleksitas waktu Θ(n log n)."
+                        )
+
+                    tampilkan_html(
+                        f"""
+                        <p class="sec-title">Head-to-Head</p>
+                        <p class="sec-sub">Dominasi kecepatan dari {len(lengkap)} ukuran uji</p>
+                        <div class="h2h-teams">
+                            <div class="h2h-side h2h-home">
+                                <b>Iteratif</b>
+                                <div class="h2h-big">{p_it}%</div>
+                            </div>
+                            <div class="h2h-side h2h-away">
+                                <b>Rekursif</b>
+                                <div class="h2h-big">{p_rc}%</div>
+                            </div>
                         </div>
-                        <div class="h2h-side h2h-away">
-                            <b>Rekursif</b>
-                            <div class="h2h-big">{p_rc}%</div>
+                        <div class="h2h-bar">
+                            <div class="h2h-fill-home" style="width:{p_it}%"></div>
+                            <div class="h2h-fill-away" style="width:{p_rc}%"></div>
                         </div>
-                    </div>
-                    <div class="h2h-bar">
-                        <div class="h2h-fill-home" style="width:{p_it}%"></div>
-                        <div class="h2h-fill-away" style="width:{p_rc}%"></div>
-                    </div>
-                    <div class="match-fact">
-                        <b>Skor Kemenangan:</b> Iteratif unggul di <b>{menang_it}</b> ukuran uji, Rekursif unggul di <b>{menang_rc}</b> ukuran uji.
-                    </div>
-                    <div class="match-fact">
-                        <b>Analisis Taktis:</b> {analisis_taktis}
-                    </div>
-                    """
-                )
+                        <div class="match-fact">
+                            <b>Skor Kemenangan:</b> Iteratif unggul di <b>{menang_it}</b> ukuran uji, Rekursif unggul di <b>{menang_rc}</b> ukuran uji.
+                        </div>
+                        <div class="match-fact">
+                            <b>Analisis Taktis:</b> {analisis_taktis}
+                        </div>
+                        """
+                    )
 
         with kartu("tabel"):
             baris_html = ""
@@ -516,7 +533,7 @@ with tab1:
             )
             df_csv = df.rename(columns={"n": "Input Size (n)", "iteratif": "Iteratif (ms)", "rekursif": "Rekursif (ms)", "perbandingan": "Perbandingan"})
             st.write("")
-            st.download_button("⬇  Unduh Tabel Skor (CSV)", df_csv.to_csv(index=False).encode("utf-8"), "tabel_mergesort_fifa.csv", "text/csv")
+            tombol_unduh("⬇  Unduh Tabel Skor (CSV)", df_csv.to_csv(index=False).encode("utf-8"), "tabel_mergesort_fifa.csv", "text/csv")
 
 
 # =============================================================================
@@ -554,6 +571,12 @@ with tab2:
                      or q in p["Nationality"].lower() or q in p["Posisi"].lower()]
 
         baris_pemain = ""
+        if not hasil:
+            baris_pemain = (
+                "<tr><td colspan='7' style='text-align:center;padding:18px;color:#6b7280;'>"
+                "Pemain tidak ditemukan pada sampel ukuran <b>n</b> saat ini. Coba kata kunci lain atau naikkan Jumlah Pemain n."
+                "</td></tr>"
+            )
         for i, p in enumerate(hasil[:150]):
             zona = "class='ucl-spot'" if i < 4 else ""
             baris_pemain += (

@@ -432,6 +432,23 @@ with tab1:
                 p_it = round(menang_it / len(lengkap) * 100) if lengkap else 50
                 p_rc = 100 - p_it
 
+                if menang_rc > menang_it:
+                    analisis_taktis = (
+                        "Rekursif (Top-Down) unggul pada data uji ini karena pembagian subarray tengah "
+                        "lebih seimbang saat ukuran n bukan pangkat 2, sehingga menghasilkan lebih sedikit perbandingan "
+                        "(meski memakai <i>call stack</i> O(log n))."
+                    )
+                elif menang_it > menang_rc:
+                    analisis_taktis = (
+                        "Iteratif (Bottom-Up) unggul pada data uji ini karena tidak memiliki beban pemanggilan "
+                        "<i>call stack</i> rekursif (stack space O(1))."
+                    )
+                else:
+                    analisis_taktis = (
+                        "Performa keduanya seimbang pada ukuran uji ini; keduanya sama-sama berada di kelas "
+                        "kompleksitas waktu Θ(n log n)."
+                    )
+
                 tampilkan_html(
                     f"""
                     <p class="sec-title">Head-to-Head</p>
@@ -454,7 +471,7 @@ with tab1:
                         <b>Skor Kemenangan:</b> Iteratif unggul di <b>{menang_it}</b> ukuran uji, Rekursif unggul di <b>{menang_rc}</b> ukuran uji.
                     </div>
                     <div class="match-fact">
-                        <b>Analisis Taktis:</b> Iteratif umumnya sedikit lebih unggul karena tidak memiliki beban pemanggilan <i>call stack</i> rekursif.
+                        <b>Analisis Taktis:</b> {analisis_taktis}
                     </div>
                     """
                 )

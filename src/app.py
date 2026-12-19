@@ -6,6 +6,7 @@ Studi Kasus: Pengurutan Data Statistik Pemain Sepak Bola FIFA
 
 import base64
 import html
+import importlib
 import inspect
 import io
 import random
@@ -132,9 +133,9 @@ def muat_dataset(nama_file):
         sumber_csv = jalur_lokal
     else:
         # Mode browser (GitHub Pages / Stlite): ambil CSV dari folder ./data/ sesuai pilihan
-        import pyodide.http
+        pyodide_http = importlib.import_module("pyodide.http")
         base_url = SITE_URL_FILE.read_text(encoding="utf-8").strip()
-        sumber_csv = pyodide.http.open_url(base_url + nama_file)
+        sumber_csv = pyodide_http.open_url(base_url + nama_file)
 
     df = pd.read_csv(sumber_csv)
     df["Name"] = (

@@ -25,7 +25,7 @@ import streamlit as st
 import mergesort as ms
 
 # =============================================================================
-# 1. KONFIGURASI HALAMAN & TEMA SEPAK BOLA (PREMIER LEAGUE / FOTMOB STYLE)
+# 1. KONFIGURASI HALAMAN & TEMA SEPAK BOLA 
 # =============================================================================
 st.set_page_config(page_title="FIFA Matchday Analytics — Merge Sort", page_icon="⚽", layout="wide")
 
